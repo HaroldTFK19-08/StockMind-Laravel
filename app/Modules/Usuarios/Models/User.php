@@ -4,6 +4,7 @@ namespace App\Modules\Usuarios\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 
+use App\Modules\Notificaciones\Models\PushSubscription;
 use App\Modules\Roles\Models\Rol;
 use App\Modules\Shared\Models\Notification;
 use Database\Factories\UserFactory;
@@ -119,5 +120,10 @@ class User extends Authenticatable
     public function notifications(): HasMany
     {
         return $this->hasMany(Notification::class, 'user_id');
+    }
+
+    public function pushSubscriptions(): HasMany
+    {
+        return $this->hasMany(PushSubscription::class, 'user_id');
     }
 }

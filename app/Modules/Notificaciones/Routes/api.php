@@ -12,4 +12,20 @@ Route::middleware(['auth:sanctum', 'rol:Administrador,Instructor,Aprendiz,Cuenta
         Route::patch('{notificacion}/leida', [NotificacionesController::class, 'marcarLeida'])
             ->whereNumber('notificacion');
         Route::get('/', [NotificacionesController::class, 'index']);
+
+        // Registro seguro de tokens FCM (mismo dominio de notificaciones)
+        Route::prefix('push')->group(function () {
+            Route::post('registrar', [NotificacionesController::class, 'registrarPush']);
+            Route::get('dispositivos', [NotificacionesController::class, 'dispositivosPush']);
+            Route::delete('eliminar', [NotificacionesController::class, 'eliminarPush']);
+            Route::delete('dispositivos', [NotificacionesController::class, 'eliminarTodosPush']);
+
+            // Envío: solo administradores y con límite de peticiones
+            Route::middleware(['role:Administrador', 'throttle:20,1'])->group(function () {
+                Route::get('configuracion', [NotificacionesController::class, 'estadoPush']);
+                Route::post('enviar', [NotificacionesController::class, 'enviarPush']);
+                Route::post('enviar-usuario', [NotificacionesController::class, 'enviarPushAUsuario']);
+                Route::post('enviar-multiples', [NotificacionesController::class, 'enviarPushMultiples']);
+            });
+        });
     });
