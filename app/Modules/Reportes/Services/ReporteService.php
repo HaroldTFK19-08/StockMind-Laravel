@@ -58,9 +58,9 @@ class ReporteService
     private function withReportRelations($query)
     {
         return $query->with([
-            'apprentice' => static fn($q) => $q->select(['id', 'user_id', 'coursegroup_id', 'estado']),
-            'apprentice.user' => static fn($q) => $q->select(self::REPORT_USER_FIELDS),
-            'elements',
+            'apprentice' => static fn ($q) => $q->select(['id', 'user_id', 'coursegroup_id', 'estado']),
+            'apprentice.user' => static fn ($q) => $q->select(self::REPORT_USER_FIELDS),
+            'elements:id,codigo_inventario,nombre,estado,environment_id,warehouse_id,category_id',
         ]);
     }
 

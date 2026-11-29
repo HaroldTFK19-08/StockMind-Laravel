@@ -41,6 +41,13 @@ class ConsultasController extends Controller
         );
     }
 
+    public function misElementosAsignados(ConsultaRequest $request): JsonResponse
+    {
+        return response()->json(
+            $this->consultaFacade->misElementosAsignados($request, $request->user())
+        );
+    }
+
     public function solicitudesFicha(ConsultaRequest $request): JsonResponse
     {
         return response()->json(

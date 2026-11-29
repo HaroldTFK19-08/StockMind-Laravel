@@ -15,6 +15,10 @@ Route::middleware('auth:sanctum')->prefix('consultas')->group(function () {
         Route::get('mis-solicitudes', [ConsultasController::class, 'misSolicitudes']);
     });
 
+    Route::middleware('role:Aprendiz')->group(function () {
+        Route::get('mis-elementos-asignados', [ConsultasController::class, 'misElementosAsignados']);
+    });
+
     Route::middleware('role:admin,Instructor,Cuenta-dante,Aprendiz')->group(function () {
         Route::get('solicitudes-ficha', [ConsultasController::class, 'solicitudesFicha']);
     });

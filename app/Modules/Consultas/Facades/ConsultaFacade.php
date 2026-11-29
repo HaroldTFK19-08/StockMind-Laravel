@@ -37,6 +37,11 @@ class ConsultaFacade
         return $this->consultaService->misSolicitudes($request, $usuario);
     }
 
+    public function misElementosAsignados(ConsultaRequest $request, User $usuario)
+    {
+        return $this->consultaService->misElementosAsignados($request, $usuario);
+    }
+
     public function solicitudesFicha(ConsultaRequest $request, User $usuario)
     {
         return $this->consultaService->solicitudesFicha($request, $usuario);
