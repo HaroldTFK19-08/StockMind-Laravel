@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Modules\Notificaciones\Services\PushNotificadorService;
+use App\Modules\Shared\Contracts\PushNotificadorInterface;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -11,7 +13,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(PushNotificadorInterface::class, PushNotificadorService::class);
     }
 
     /**

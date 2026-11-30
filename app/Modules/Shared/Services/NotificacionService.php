@@ -3,17 +3,23 @@
 namespace App\Modules\Shared\Services;
 
 use App\Modules\Ambientes\Models\Environment;
+use App\Modules\Shared\Contracts\PushNotificadorInterface;
 use App\Modules\Shared\Enums\EstadoUsuario;
 use App\Modules\Shared\Enums\TipoNotificacion;
 use App\Modules\Shared\Models\Notification;
 use App\Modules\Usuarios\Models\Danteaccount;
 use App\Modules\Usuarios\Models\User;
+use Throwable;
 
 /**
  * Subsistema compartido: crea notificaciones internas y resuelve destinatarios.
  */
 class NotificacionService
 {
+    public function __construct(
+        private PushNotificadorInterface $pushNotificador
+    ) {}
+
     public function aUsuario(
         int $usuarioId,
         string $titulo,
@@ -21,14 +27,27 @@ class NotificacionService
         TipoNotificacion|string $tipo = TipoNotificacion::General,
         array $data = []
     ): Notification {
-        return Notification::create([
+        $tipoValor = $tipo instanceof TipoNotificacion ? $tipo->value : $tipo;
+
+        $notificacion = Notification::create([
             'user_id' => $usuarioId,
             'titulo' => $titulo,
             'mensaje' => $mensaje,
-            'tipo' => $tipo instanceof TipoNotificacion ? $tipo->value : $tipo,
+            'tipo' => $tipoValor,
             'leida' => false,
             'data' => $data === [] ? null : $data,
         ]);
+
+        $this->enviarPushAutomatico(
+            $usuarioId,
+            $titulo,
+            $mensaje,
+            $tipoValor,
+            $data,
+            $notificacion->id
+        );
+
+        return $notificacion;
     }
 
     /**
@@ -178,5 +197,46 @@ class NotificacionService
             ->where('user_id', $usuarioId)
             ->where('leida', false)
             ->update(['leida' => true]);
+    }
+
+    /**
+     * Toda notificación interna (cambio de roles, asignaciones, reportes, etc.)
+     * se refleja también como push en los dispositivos del usuario.
+     *
+     * El envío es tolerante a fallos: Firebase caído o sin configurar nunca
+     * debe impedir que se registre la notificación interna.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    private function enviarPushAutomatico(
+        int $usuarioId,
+        string $titulo,
+        string $mensaje,
+        string $tipo,
+        array $data,
+        int $notificacionId
+    ): void {
+        if (! (bool) config('services.firebase.push_enabled', true)) {
+            return;
+        }
+
+        if (! config('services.firebase.project_id')) {
+            return;
+        }
+
+        try {
+            $this->pushNotificador->enviarAUsuario(
+                $usuarioId,
+                $titulo,
+                $mensaje,
+                null,
+                array_merge($data, [
+                    'notificacion_id' => $notificacionId,
+                    'tipo' => $tipo,
+                ])
+            );
+        } catch (Throwable $e) {
+            report($e);
+        }
     }
 }

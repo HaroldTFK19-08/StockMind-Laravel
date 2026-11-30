@@ -5,6 +5,7 @@ namespace App\Modules\Notificaciones\Facades;
 use App\Modules\Notificaciones\Models\PushSubscription;
 use App\Modules\Notificaciones\Services\FirebasePushService;
 use App\Modules\Notificaciones\Services\NotificacionConsultaService;
+use App\Modules\Notificaciones\Services\PushNotificadorService;
 use App\Modules\Notificaciones\Services\PushSubscriptionService;
 use App\Modules\Shared\Models\Notification;
 use App\Modules\Usuarios\Models\User;
@@ -14,7 +15,8 @@ class NotificacionFacade
     public function __construct(
         private NotificacionConsultaService $notificacionConsultaService,
         private PushSubscriptionService $pushSubscriptionService,
-        private FirebasePushService $firebasePushService
+        private FirebasePushService $firebasePushService,
+        private PushNotificadorService $pushNotificadorService
     ) {}
 
     public function listar(int $usuarioId)
@@ -126,14 +128,8 @@ class NotificacionFacade
         ?string $url = null,
         array $data = []
     ): array {
-        $tokens = $this->pushSubscriptionService->tokens($usuarioId);
-
-        if ($tokens === []) {
-            return ['enviados' => 0, 'fallidos' => 0, 'resultados' => []];
-        }
-
-        return $this->firebasePushService->enviarNotificacionesMultiples(
-            $tokens,
+        return $this->pushNotificadorService->enviarAUsuario(
+            $usuarioId,
             $titulo,
             $cuerpo,
             $url,
